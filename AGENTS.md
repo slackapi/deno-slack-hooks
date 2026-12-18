@@ -20,10 +20,12 @@ duplicating them here.
 
 ## Code conventions
 
-- Each hook is a `src/<hook_name>.ts` file with an `if (import.meta.main)` block
-  that runs it. `src/mod.ts` is the `get-hooks` hook: `projectScripts()` maps
-  each hook name to its deno.land/x URL, pinned to the tags in
-  `src/libraries.ts`.
+- Each hook this repo ships is a `src/<hook_name>.ts` file, with underscores for
+  hyphens (`get-manifest` is `src/get_manifest.ts`), and an
+  `if (import.meta.main)` block that runs it. `src/mod.ts` is the `get-hooks`
+  hook: `projectScripts()` maps each hook name to its deno.land/x URL, pinned to
+  the tags in `src/libraries.ts`. The `start` hook points at `local-run.ts` in
+  `deno_slack_runtime`, not at this repo.
 - Hooks talk to the CLI through `getProtocolInterface(Deno.args)` from
   `jsr:@slack/protocols`. Send the result with `protocol.respond()` and any
   other output with `protocol.warn()` or `protocol.error()`.
@@ -35,10 +37,11 @@ duplicating them here.
 
 ## Verifying changes
 
-- Run `deno task test` before finishing. This is the gate CI enforces. It chains
-  `deno fmt --check`, `deno lint`, and `deno test` with the permissions the
-  hooks need. CI runs it on Deno `v1.x` and `v2.x`, so avoid APIs that only one
-  of them has.
+- Run `deno task test` before finishing. This is the test step CI runs. It
+  chains `deno fmt --check`, `deno lint`, and `deno test` with the permissions
+  the hooks need. CI runs it on Deno `v1.x` and `v2.x`, so avoid APIs that only
+  one of them has. CI then reruns the tests with coverage
+  (`deno task generate-lcov`) and reports a health score.
 - Run a single test file with
   `deno test --allow-read --allow-net --allow-write --allow-run --allow-env <file> [--filter "<name>"]`.
   Collect coverage with `deno task test:coverage`.
@@ -51,13 +54,14 @@ duplicating them here.
   triggers live in `src/tests/fixtures/`, which `deno fmt`, `deno lint`, and
   `deno test` all exclude.
 - Tests use `Deno.test` and group related cases with `t.step`.
-- Import assertions and mocks from `src/dev_deps.ts`. Restore stubs and spies in
-  a `finally` block, or declare them with `using` so they restore at the end of
-  the block.
+- Import assertions and mocks from `src/dev_deps.ts`, not from a raw std URL.
+  Restore stubs and spies in a `finally` block, or declare them with `using` so
+  they restore at the end of the block.
 
 ## Repo-specific traps
 
-- `README.md` and `src/README.md` are identical. Change both together.
+- `README.md` is a symlink to `src/README.md`. Edit `src/README.md`, and never
+  replace the symlink with a regular file.
 - The CLI reads each hook's response from its stdout. Send output through
   `protocol`, not `console.log`. Only `src/mod.ts` and `src/version.ts` print
   directly.
@@ -70,9 +74,10 @@ duplicating them here.
 
 ## Commits and PRs
 
-- Maintainers' commits and PR titles follow Conventional Commits (`feat:`,
-  `fix:`, `chore:`, `ci:`, `docs:`).
-- Apply the `semver:patch` or `semver:minor` label to each PR.
+- Maintainers' recent commits and PR titles follow Conventional Commits
+  (`feat:`, `fix:`, `chore:`, `ci:`, `docs:`). Release PRs are titled
+  `release: version x.y.z`.
+- Maintainers label each PR `semver:patch` or `semver:minor`.
 - Open PRs using `.github/PULL_REQUEST_TEMPLATE.md`. For the full contribution
   and release process, see `.github/CONTRIBUTING.md` and
   `.github/maintainers_guide.md`.
