@@ -27,7 +27,8 @@ duplicating them here.
   the tags in `src/libraries.ts`. The `start` hook points at `local-run.ts` in
   `deno_slack_runtime`, not at this repo.
 - Hooks talk to the CLI through `getProtocolInterface(Deno.args)` from
-  `jsr:@slack/protocols`. Send the result with `protocol.respond()` and any
+  `jsr:@slack/protocols`. Hooks that return a payload send it with
+  `protocol.respond()`. `build` writes its output to disk instead. Send any
   other output with `protocol.warn()` or `protocol.error()`.
 - Dependencies are imported with versioned `jsr:`, `npm:`, or `https:`
   specifiers in the file that uses them. There is no import map and no
